@@ -95,7 +95,7 @@ Further analyses quoted in the text:
 ## Per-run results
 
 The per-run results of every set listed above (`results/*/results/*.json` and `results/*/preds/*.npz`) are archived
-separately on Zenodo: [Zenodo DOI of the results archive]. Unpack the archive into the repository root to run the
+separately on Zenodo: https://doi.org/10.5281/zenodo.25172872 (files `results_part1.zip` to `results_part6.zip`). Unpack all six into the repository root to run the
 analysis scripts without re-running the experiments.
 
 ## Main environment switches of the experiment scripts
