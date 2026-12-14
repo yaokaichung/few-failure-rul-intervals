@@ -1,0 +1,8 @@
+torch==2.11.0
+numpy==2.3.4
+scipy==1.16.2
+scikit-learn==1.7.2
+pandas==2.3.3
+cma==4.5.0
+h5py==3.16.0
+matplotlib

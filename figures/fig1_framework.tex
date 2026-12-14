@@ -1,0 +1,72 @@
+\documentclass[border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,fit,arrows.meta,calc,shapes.misc}
+\usepackage{times}
+% Fig. 1 of the TR-2026-2045 resubmission (v5). Drawn at the final width (about 7.1 in); smallest text 7 pt.
+\newcommand{\sevenpt}{\fontsize{7}{8}\selectfont}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize, >=Stealth, node distance=2.4mm,
+  box/.style={draw=black!70, rounded corners=1.5pt, align=center, text width=#1, inner sep=2.2pt, minimum height=7mm},
+  box/.default=27mm,
+  grp/.style={draw=black!45, dashed, rounded corners=3pt, inner sep=2mm},
+  ttl/.style={font=\footnotesize\bfseries, align=center},
+  arr/.style={->, thick, black!75},
+  fm/.style={draw=red!70!black, fill=red!8, text=red!60!black, rounded rectangle, font=\sevenpt\bfseries, inner sep=1.2pt, text width=5.2mm, align=center, minimum height=0pt},
+]
+% (a) source model
+\node[box=25mm, fill=blue!6, anchor=north] (s1) at (0,0) {Source fleets $1,\dots,m$\\(run-to-failure)};
+\node[box=25mm, fill=blue!6, below=of s1] (s2) {Pooled pre-training\\$\rightarrow$ per-source\\fine-tuning};
+\node[box=25mm, fill=blue!6, below=of s2] (s3) {Weight average\\$\bar{\boldsymbol\theta}=\frac{1}{m}\sum_j\boldsymbol\theta_j$};
+\draw[arr] (s1)--(s2); \draw[arr] (s2)--(s3);
+\node[grp, fit=(s1)(s3), label={[ttl]above:(a) Source model}] (ga) {};
+
+% (b) frozen predictor
+\node[box=22mm, fill=gray!12, anchor=north] (phi) at (31mm,0) {Frozen feature\\extractor $\phi$\\(LSTM or\\WKN-BiGRU-MSA)};
+\node[box=22mm, fill=orange!12, below=of phi] (head) {Gaussian head\\$\theta\in\mathbb{R}^{66}$\\$\rightarrow(\mu,\log\sigma^2)$};
+\draw[arr] (phi)--(head);
+\node[grp, fit=(phi)(head), label={[ttl]above:(b) Predictor}] (gb) {};
+\draw[arr] (s3.east) -- ++(2.2mm,0) |- (phi.west);
+
+% (c) head adaptation
+\node[box=36mm, fill=green!8, anchor=north] (c1) at (66mm,0) {\tikz[baseline=-0.6ex]\node[fm]{FM2}; Fitting data $\mathcal{D}_a$:\\target $+$ $a\times$ source windows,\\$a\in\{0,1,2,4,8\}$ by\\leave-one-unit-out};
+\node[box=36mm, fill=green!8, below=of c1] (c2) {\tikz[baseline=-0.6ex]\node[fm]{FM1}; Objective: $\mathrm{IS}_\alpha$\\of $\mu\mp\hat q_\theta\sigma$, with $\hat q_\theta$ the\\self-calibrated quantile};
+\node[box=36mm, fill=green!8, below=of c2] (c3) {Optimizer: gradient (Adam) or\\black box (RS, GA, PSO,\\CMA-ES, SSO, SSO-SI)};
+\node[box=36mm, fill=green!8, below=of c3] (c4) {Scale identification:\\$b_\theta\leftarrow b_\theta+2\log(\hat q_\theta/z_{1-\alpha/2})$};
+\draw[arr] (c1)--(c2); \draw[arr] (c2)--(c3); \draw[arr] (c3)--(c4);
+\node[grp, fit=(c1)(c4), label={[ttl]above:(c) Head adaptation}] (gc) {};
+\draw[arr] (head.east) -- (head.east -| gc.west);
+% failure-mode badges
+
+
+
+% (d) cross-fitting and calibration
+\node[box=33mm, fill=purple!7, anchor=north] (d1) at (109mm,0) {$k$ labelled target units $\rightarrow$\\$\min(5,k)$ unit-disjoint folds};
+\node[box=33mm, fill=purple!7, below=of d1] (d2) {Adapt on other folds;\\out-of-fold scores\\$R_i=|y_i-\mu_f|/\sigma_f$};
+\node[box=33mm, fill=purple!7, below=of d2] (d3) {\tikz[baseline=-0.6ex]\node[fm]{FM1}; Refit on all $k$\\units + quantile of $\{R_i\}$:\\window / unit / engine max};
+\node[box=33mm, fill=purple!7, below=of d3] (d4) {or standard CV+\\(fold heads at test point)};
+\draw[arr] (d1)--(d2); \draw[arr] (d2)--(d3); \draw[arr, dashed] (d2.east) -- ++(2mm,0) |- (d4.east);
+\node[grp, fit=(d1)(d4), label={[ttl]above:(d) Cross-fitting and calibration}] (gd) {};
+
+\draw[arr] (c4.east) -- ++(3mm,0) |- (d2.west) node[pos=0.8, above, font=\sevenpt]{$\mu,\sigma$};
+
+% (e) decision
+\node[box=24mm, fill=red!4, anchor=north] (e1) at (148mm,0) {Interval\\$[\mu-q\sigma,\ \mu+q\sigma]$\\or one-sided\\95\% lower bound};
+\node[box=24mm, fill=red!4, below=of e1] (e2) {Replace at first\\window with lower\\bound $\le H$};
+\draw[arr] (e1)--(e2);
+\node[grp, fit=(e1)(e2), label={[ttl]above:(e) Decision}] (ge) {};
+\draw[arr] (d3.east) -- ++(4mm,0) |- (e1.west) node[pos=0.75, above, font=\sevenpt]{$q$};
+
+% target fleet
+\node[box=80mm, fill=yellow!14, anchor=north] (tg) at ($(gc.south -| gd.west)+(-6mm,-7mm)$) {\textbf{Target fleet}: $k$ failed, labelled units (label budget)\\and new units to be monitored};
+\draw[arr] (gc.south |- tg.north) -- (gc.south) node[pos=0.5, left, font=\sevenpt]{$\mathcal{D}_T$};
+\draw[arr] (gd.south |- tg.north) -- (gd.south) node[pos=0.5, right, font=\sevenpt]{$k$ units};
+\draw[arr, dashed] (tg.east) -| (ge.south) node[pos=0.75, right, font=\sevenpt]{new $x$};
+
+% failure-mode key
+\node[anchor=north west, align=left, font=\sevenpt, text width=43mm] (key) at ($(ga.south west)+(0,-7mm)$) {%
+\tikz[baseline=-0.6ex]\node[fm]{FM1}; Scale trap: the objective leaves the scale of $\sigma$ free; pooled fold scores on a refitted head give arbitrary widths. Remedy: scale identification or standard CV+.\\[1pt]
+\tikz[baseline=-0.6ex]\node[fm]{FM2}; Overfitting: a target-only objective ($a=0$) fits the $k$ units. Remedy: source anchoring with $a$ chosen per fleet.};
+\end{tikzpicture}
+\end{document}
