@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper and this software."
+title: "Code for the IEEE Transactions on Reliability resubmission TR-2026-2045 (few-failure RUL intervals)"
+type: software
+authors:
+  - family-names: Yeh
+    given-names: Wei-Chang
+    affiliation: National Tsing Hua University
+  - family-names: Yao
+    given-names: Kai-Chun
+    affiliation: National Tsing Hua University
+license: MIT
+repository-code: "https://github.com/yaokaichung/few-failure-rul-intervals"

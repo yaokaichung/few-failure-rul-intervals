@@ -119,7 +119,7 @@ for lab, stem, cap, ks in SC:
                 if not v: continue
                 a = {x: np.mean([r[x] for r in v]) for x in v[0]}
                 csv.append(f'{lab},{k},{m},{nm},{a["cov"]:.3f},{a["u90"]:.3f},{a["worst"]:.3f},{a["width"]:.1f},{a["IS"]:.1f}')
-                rows.append(f'{lab if (nm == "window" and m == "G_HEAD" and k == ks[0]) else ""} & {k if (nm == "window" and m == "G_HEAD") else ""} & {m.replace('_', chr(92) + '_') if nm == "window" else ""} & {nm} & {a["cov"]:.2f} & {a["u90"]:.2f} & {a["worst"]:.2f} & {a["width"]:.1f} & {a["IS"]:.1f}')
+                rows.append(f'{lab if (nm == "window" and m == "G_HEAD" and k == ks[0]) else ""} & {k if (nm == "window" and m == "G_HEAD") else ""} & {m.replace(chr(95), chr(92) + chr(95)) if nm == "window" else ""} & {nm} & {a["cov"]:.2f} & {a["u90"]:.2f} & {a["worst"]:.2f} & {a["width"]:.1f} & {a["IS"]:.1f}')
         rows.append('\\midrule')
 rows = rows[:-1]; open(f'{OUT}/t4_calibration.csv', 'w').write('\n'.join(csv))
 tab('calib', 'Calibration rules on the same out-of-fold scores (random protocol, scale identification). Window coverage, share of test units with $\\ge90\\%$ of windows covered, worst unit, mean width and interval score. Engine max: rule of~\\cite{yan2026causal}.',
