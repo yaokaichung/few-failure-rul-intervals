@@ -64,9 +64,11 @@
 \draw[arr] (gd.south |- tg.north) -- (gd.south) node[pos=0.5, right, font=\sevenpt]{$k$ units};
 \draw[arr, dashed] (tg.east) -| (ge.south) node[pos=0.75, right, font=\sevenpt]{new $x$};
 
-% failure-mode key
-\node[anchor=north west, align=left, font=\sevenpt, text width=43mm] (key) at ($(ga.south west)+(0,-7mm)$) {%
-\tikz[baseline=-0.6ex]\node[fm]{FM1}; Scale trap: the objective leaves the scale of $\sigma$ free; pooled fold scores on a refitted head give arbitrary widths. Remedy: scale identification or standard CV+.\\[1pt]
-\tikz[baseline=-0.6ex]\node[fm]{FM2}; Overfitting: a target-only objective ($a=0$) fits the $k$ units. Remedy: source anchoring with $a$ chosen per fleet.};
+% failure-mode key (badge in its own column, text with hanging alignment)
+\node[anchor=north west, align=left, font=\sevenpt, inner sep=0pt] (key) at ($(ga.south west)+(0,-7mm)$) {%
+\begin{tabular}{@{}l@{\hspace{3pt}}p{36mm}@{}}
+\tikz[baseline=-0.6ex]\node[fm]{FM1}; & \raggedright Scale trap: the objective leaves the scale of $\sigma$ free; pooled fold scores on a refitted head give arbitrary widths. Remedy: scale identification or standard CV+.\tabularnewline\noalign{\vskip3pt}
+\tikz[baseline=-0.6ex]\node[fm]{FM2}; & \raggedright Overfitting: a target-only objective ($a=0$) fits the $k$ units. Remedy: source anchoring with $a$ chosen per fleet.
+\end{tabular}};
 \end{tikzpicture}
 \end{document}
